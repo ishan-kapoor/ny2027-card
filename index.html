@@ -10,7 +10,7 @@
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
       background: #070b14;
       color: #f8fafc;
-      padding: 18px 14px 24px;
+      padding: 18px 14px 28px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -167,6 +167,7 @@
       font-size: 0.71rem;
       line-height: 1.45;
       color: rgba(255, 255, 255, 0.9);
+      word-break: break-word;
     }
 
     .card-website {
@@ -258,6 +259,7 @@
       color: #fde68a;
       margin-bottom: 5px;
       text-transform: uppercase;
+      padding: 0 10px;
     }
 
     .marquee-track {
@@ -279,9 +281,11 @@
       100% { transform: translateX(-50%); }
     }
 
+    /* Small, subtle clickable website branding below marquee */
     .footer-link {
       text-align: center;
-      font-size: 0.8rem;
+      font-size: 0.72rem;
+      opacity: 0.78;
     }
 
     .footer-link a {
@@ -289,16 +293,20 @@
       text-decoration: none;
     }
 
-    .footer-link a:hover { color: #fbbf24; }
+    .footer-link a:hover {
+      color: #fde68a;
+      text-decoration: underline;
+    }
 
     .editor-panel {
       background: #131c31;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.24);
       border-radius: 14px;
       padding: 16px;
       display: none;
       flex-direction: column;
       gap: 10px;
+      scroll-margin-top: 14px;
     }
 
     .editor-panel.open { display: flex; }
@@ -375,11 +383,11 @@
       </div>
 
       <button class="btn-primary" onclick="shareImage()">Share Your / Company Greetings (Image)</button>
-      <button class="btn-secondary" onclick="toggleEditor()">Customize Greeting Text</button>
+      <button class="btn-secondary" onclick="openAndScrollEditor()">Customize Greeting Text</button>
       <button class="btn-secondary" onclick="downloadPng()">Download Image (PNG)</button>
 
       <div class="marquee-wrap">
-        <div class="marquee-title">Services by KapoorAI</div>
+        <div class="marquee-title" id="previewMarqueeHeading">Services by KapoorAI</div>
         <div class="marquee-track" id="marqueeTrack"></div>
       </div>
 
@@ -407,6 +415,16 @@
         <label>Company Name <span>max 28 chars</span></label>
         <input type="text" id="inputCompany" maxlength="28" value="KapoorAI" oninput="syncPreview()" />
       </div>
+      <div class="field">
+        <label>Marquee Heading <span>max 42 chars</span></label>
+        <input type="text" id="inputMarqueeHeading" maxlength="42" value="Services by KapoorAI" oninput="syncPreview()" />
+      </div>
+      <div class="field">
+        <label>Marquee Services (comma-separated) <span>max 180 chars</span></label>
+        <input type="text" id="inputMarqueeItems" maxlength="180"
+          value="Operations & SLA Governance, RCA & FMEA, QMS & ISO Internal Audits, Client Escalation & Stakeholder Mgmt, Venture Building & Lean Execution, Design Thinking & Six Sigma"
+          oninput="syncPreview()" />
+      </div>
       <button class="btn-primary" onclick="shareImage()">Share Updated Image</button>
     </div>
   </div>
@@ -414,7 +432,7 @@
   <canvas id="exportCanvas" width="1080" height="1080" style="display:none;"></canvas>
 
   <script>
-    const SERVICES = [
+    const DEFAULT_SERVICES = [
       'Operations & SLA Governance',
       'RCA & FMEA',
       'QMS & ISO Internal Audits',
@@ -433,9 +451,16 @@
     let autoShift = true;
     let currentTheme = 'emerald';
 
-    function renderServicesUI() {
-      document.getElementById('previewServices').textContent = 'Services: ' + SERVICES.join(' • ');
-      const itemsHtml = SERVICES.map(s => `<span class="marquee-item">${s} •</span>`).join('');
+    function getServicesList() {
+      const raw = document.getElementById('inputMarqueeItems').value;
+      const parsed = raw.split(',').map(s => s.trim()).filter(Boolean);
+      return parsed.length ? parsed : DEFAULT_SERVICES;
+    }
+
+    function renderServicesUI(headingText, servicesList) {
+      document.getElementById('previewMarqueeHeading').textContent = headingText;
+      document.getElementById('previewServices').textContent = `${headingText}: ` + servicesList.join(' • ');
+      const itemsHtml = servicesList.map(s => `<span class="marquee-item">${s} •</span>`).join('');
       document.getElementById('marqueeTrack').innerHTML = itemsHtml + itemsHtml;
     }
 
@@ -457,8 +482,10 @@
       syncPreview();
     }
 
-    function toggleEditor() {
-      document.getElementById('editorPanel').classList.toggle('open');
+    function openAndScrollEditor() {
+      const panel = document.getElementById('editorPanel');
+      panel.classList.add('open');
+      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function getFormValues() {
@@ -466,7 +493,9 @@
         headline: document.getElementById('inputHeadline').value.trim() || 'Happy New Year 2027',
         subtitle: document.getElementById('inputSubtitle').value.trim() || 'Wishing you growth, clarity & impact',
         from: document.getElementById('inputFrom').value.trim() || 'Praveen',
-        company: document.getElementById('inputCompany').value.trim() || 'KapoorAI'
+        company: document.getElementById('inputCompany').value.trim() || 'KapoorAI',
+        marqueeHeading: document.getElementById('inputMarqueeHeading').value.trim() || 'Services by KapoorAI',
+        services: getServicesList()
       };
     }
 
@@ -497,6 +526,7 @@
       document.getElementById('previewSubtitle').textContent = v.subtitle;
       document.getElementById('previewFrom').textContent = `From: ${v.from}`;
       document.getElementById('previewCompany').textContent = v.company;
+      renderServicesUI(v.marqueeHeading, v.services);
     }
 
     function setStatus(msg) {
@@ -592,13 +622,19 @@
 
       ctx.fillStyle = accentColor;
       ctx.font = '700 22px system-ui, -apple-system, Segoe UI, sans-serif';
-      ctx.fillText(`SERVICES BY ${v.company.toUpperCase()}`, W / 2, 678, W - 180);
+      ctx.fillText(v.marqueeHeading.toUpperCase(), W / 2, 678, W - 180);
 
       ctx.fillStyle = '#ffffff';
       ctx.font = '500 26px system-ui, -apple-system, Segoe UI, sans-serif';
-      ctx.fillText(`${SERVICES[0]}  •  ${SERVICES[1]}`, W / 2, 728, W - 150);
-      ctx.fillText(`${SERVICES[2]}  •  ${SERVICES[3]}`, W / 2, 772, W - 150);
-      ctx.fillText(`${SERVICES[4]}  •  ${SERVICES[5]}`, W / 2, 816, W - 150);
+      const rows = [
+        v.services.slice(0, 2).join('  •  '),
+        v.services.slice(2, 4).join('  •  '),
+        v.services.slice(4).join('  •  ')
+      ].filter(Boolean);
+
+      rows.forEach((line, idx) => {
+        ctx.fillText(line, W / 2, 728 + idx * 44, W - 150);
+      });
 
       ctx.fillStyle = 'rgba(254, 240, 138, 0.85)';
       ctx.font = '500 26px system-ui, -apple-system, Segoe UI, sans-serif';
@@ -654,7 +690,6 @@
     const params = new URLSearchParams(window.location.search);
     if (params.get('from')) document.getElementById('inputFrom').value = params.get('from').slice(0, 24);
     if (params.get('company')) document.getElementById('inputCompany').value = params.get('company').slice(0, 28);
-    renderServicesUI();
     syncPreview();
   </script>
 </body>

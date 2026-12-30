@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year 2027 — Greeting Card | KapoorAI</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: #0b1220;
+      color: #f8fafc;
+      padding: 20px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Compact stack: zero bottom gap, no min-height: 100vh void */
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Preview Card */
+    .card-frame {
+      background: #141e33;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .greeting-card {
+      border-radius: 14px;
+      padding: 44px 22px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 360px;
+      transition: background 0.25s ease;
+    }
+
+    .card-headline {
+      font-size: 1.85rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #ffffff;
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+
+    .card-subtitle {
+      font-size: 0.98rem;
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 34px;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .card-from {
+      font-size: 1.28rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      word-break: break-word;
+    }
+
+    .card-company {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.92);
+      margin-bottom: 24px;
+      word-break: break-word;
+    }
+
+    .card-website {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.72);
+      letter-spacing: 0.2px;
+    }
+
+    /* 3-Theme Switcher Row */
+    .theme-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .theme-label {
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+
+    .theme-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .theme-pill {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .theme-pill.active {
+      border-color: #38bdf8;
+      background: #1e293b;
+      color: #ffffff;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Action Buttons */
+    .btn-primary {
+      width: 100%;
+      padding: 13px 14px;
+      border: none;
+      border-radius: 10px;
+      background: #0284c7;
+      color: #ffffff;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: #0369a1; }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover { background: #1e293b; }
+
+    /* Marquee placed directly below Share button with tight spacing */
+    .marquee-wrap {
+      width: 100%;
+      background: #090e1a;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 8px 0 10px;
+      overflow: hidden;
+    }
+
+    .marquee-title {
+      text-align: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      white-space: nowrap;
+      animation: scrollMarquee 24s linear infinite;
+    }
+
+    .marquee-item {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #f8fafc;
+      padding: 0 16px;
+    }
+
+    @keyframes scrollMarquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .footer-link {
+      text-align: center;
+      font-size: 0.8rem;
+      margin-top: -2px;
+    }
+
+    .footer-link a {
+      color: #94a3b8;
+      text-decoration: none;
+    }
+
+    .footer-link a:hover { color: #38bdf8; }
+
+    /* Editor Drawer / Modal */
+    .editor-panel {
+      background: #141e33;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 16px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .editor-panel.open { display: flex; }
+
+    .editor-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 2px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #0b1220;
+      color: #ffffff;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .field input:focus { border-color: #38bdf8; }
+
+    .status-note {
+      text-align: center;
+      font-size: 0.78rem;
+      color: #38bdf8;
+      min-height: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="card-frame">
+      <!-- Live Greeting Card Preview -->
+      <div class="greeting-card" id="previewCard">
+        <div class="card-headline" id="previewHeadline">Happy New Year 2027</div>
+        <div class="card-subtitle" id="previewSubtitle">Wishing you growth, clarity & impact</div>
+        <div class="card-from" id="previewFrom">From: Praveen</div>
+        <div class="card-company" id="previewCompany">KapoorAI</div>
+        <div class="card-website" id="previewWebsite">https://www.praveenkpr.com/</div>
+      </div>
+
+      <!-- 3-Theme Switcher -->
+      <div class="theme-row">
+        <span class="theme-label" id="activeThemeLabel">Theme: Emerald Gold</span>
+        <div class="theme-pills">
+          <button class="theme-pill active" data-theme="emerald" onclick="setTheme('emerald')">
+            <span class="swatch" style="background:#059669;"></span>Emerald
+          </button>
+          <button class="theme-pill" data-theme="crimson" onclick="setTheme('crimson')">
+            <span class="swatch" style="background:#9f1239;"></span>Crimson
+          </button>
+          <button class="theme-pill" data-theme="midnight" onclick="setTheme('midnight')">
+            <span class="swatch" style="background:#1e3a8a;"></span>Midnight
+          </button>
+        </div>
+      </div>
+
+      <!-- Share & Download Buttons -->
+      <button class="btn-primary" onclick="shareImage()">Share Your / Company Greetings (Image)</button>
+      <button class="btn-secondary" onclick="toggleEditor()">Customize Greeting Text</button>
+      <button class="btn-secondary" onclick="downloadPng()">Download Image (PNG)</button>
+
+      <!-- Compact Marquee Directly Below Share Button -->
+      <div class="marquee-wrap">
+        <div class="marquee-title">Services by KapoorAI</div>
+        <div class="marquee-track">
+          <span class="marquee-item">Operations & SLA Governance •</span>
+          <span class="marquee-item">RCA & FMEA •</span>
+          <span class="marquee-item">QMS & ISO Internal Audits •</span>
+          <span class="marquee-item">Client Escalation & Stakeholder Mgmt •</span>
+          <span class="marquee-item">Venture Building & Lean Execution •</span>
+          <span class="marquee-item">Design Thinking & Six Sigma •</span>
+          <span class="marquee-item">Operations & SLA Governance •</span>
+          <span class="marquee-item">RCA & FMEA •</span>
+          <span class="marquee-item">QMS & ISO Internal Audits •</span>
+          <span class="marquee-item">Client Escalation & Stakeholder Mgmt •</span>
+          <span class="marquee-item">Venture Building & Lean Execution •</span>
+          <span class="marquee-item">Design Thinking & Six Sigma •</span>
+        </div>
+      </div>
+
+      <!-- Website Footer Link -->
+      <div class="footer-link">
+        <a href="https://www.praveenkpr.com/" target="_blank" rel="noopener noreferrer">https://www.praveenkpr.com/</a>
+      </div>
+      <div class="status-note" id="statusNote"></div>
+    </div>
+
+    <!-- Customization Editor -->
+    <div class="editor-panel" id="editorPanel">
+      <div class="editor-title">Customize Greeting Card</div>
+      <div class="field">
+        <label>Headline <span>max 32 chars</span></label>
+        <input type="text" id="inputHeadline" maxlength="32" value="Happy New Year 2027" oninput="syncPreview()" />
+      </div>
+      <div class="field">
+        <label>Subtitle <span>max 48 chars</span></label>
+        <input type="text" id="inputSubtitle" maxlength="48" value="Wishing you growth, clarity & impact" oninput="syncPreview()" />
+      </div>
+      <div class="field">
+        <label>From Name <span>max 24 chars</span></label>
+        <input type="text" id="inputFrom" maxlength="24" value="Praveen" oninput="syncPreview()" />
+      </div>
+      <div class="field">
+        <label>Company Name <span>max 28 chars</span></label>
+        <input type="text" id="inputCompany" maxlength="28" value="KapoorAI" oninput="syncPreview()" />
+      </div>
+      <button class="btn-primary" onclick="shareImage()">Share Updated Image</button>
+    </div>
+  </div>
+
+  <!-- Offscreen High-Res Canvas for Flyer Export -->
+  <canvas id="exportCanvas" width="1080" height="1080" style="display:none;"></canvas>
+
+  <script>
+    const THEMES = {
+      emerald: {
+        name: 'Emerald Gold',
+        start: '#065f46',
+        end: '#022c22',
+        accent: '#fde047',
+        subtitle: 'rgba(255,255,255,0.92)',
+        website: 'rgba(255,255,255,0.72)'
+      },
+      crimson: {
+        name: 'Festive Crimson',
+        start: '#9f1239',
+        end: '#3b0764',
+        accent: '#fde047',
+        subtitle: 'rgba(255,255,255,0.92)',
+        website: 'rgba(255,255,255,0.75)'
+      },
+      midnight: {
+        name: 'Royal Midnight',
+        start: '#1e3a8a',
+        end: '#090d1a',
+        accent: '#fbbf24',
+        subtitle: 'rgba(226,232,240,0.94)',
+        website: 'rgba(203,213,225,0.75)'
+      }
+    };
+
+    const WEBSITE_URL = 'https://www.praveenkpr.com/';
+    let currentTheme = 'emerald';
+
+    function setTheme(themeKey) {
+      if (!THEMES[themeKey]) return;
+      currentTheme = themeKey;
+      document.querySelectorAll('.theme-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.theme === themeKey);
+      });
+      syncPreview();
+    }
+
+    function toggleEditor() {
+      document.getElementById('editorPanel').classList.toggle('open');
+    }
+
+    function getFormValues() {
+      return {
+        headline: document.getElementById('inputHeadline').value.trim() || 'Happy New Year 2027',
+        subtitle: document.getElementById('inputSubtitle').value.trim() || 'Wishing you growth, clarity & impact',
+        from: document.getElementById('inputFrom').value.trim() || 'Praveen',
+        company: document.getElementById('inputCompany').value.trim() || 'KapoorAI'
+      };
+    }
+
+    function syncPreview() {
+      const t = THEMES[currentTheme];
+      const v = getFormValues();
+      const card = document.getElementById('previewCard');
+      card.style.background = `linear-gradient(145deg, ${t.start}, ${t.end})`;
+      document.getElementById('previewHeadline').textContent = v.headline;
+      document.getElementById('previewSubtitle').textContent = v.subtitle;
+      document.getElementById('previewFrom').textContent = `From: ${v.from}`;
+      document.getElementById('previewFrom').style.color = t.accent;
+      document.getElementById('previewCompany').textContent = v.company;
+      document.getElementById('activeThemeLabel').textContent = `Theme: ${t.name}`;
+    }
+
+    function setStatus(msg) {
+      document.getElementById('statusNote').textContent = msg;
+      setTimeout(() => {
+        if (document.getElementById('statusNote').textContent === msg) {
+          document.getElementById('statusNote').textContent = '';
+        }
+      }, 3500);
+    }
+
+    function drawFlyerCanvas() {
+      const canvas = document.getElementById('exportCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      const t = THEMES[currentTheme];
+      const v = getFormValues();
+
+      // Background gradient
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, t.start);
+      grad.addColorStop(1, t.end);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle inner border
+      ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(48, 48, W - 96, H - 96);
+
+      // Text rendering
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      // Headline
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 76px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.fillText(v.headline, W / 2, 340, W - 160);
+
+      // Subtitle
+      ctx.fillStyle = t.subtitle;
+      ctx.font = '500 38px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.fillText(v.subtitle, W / 2, 435, W - 160);
+
+      // From: Name
+      ctx.fillStyle = t.accent;
+      ctx.font = '700 56px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.fillText(`From: ${v.from}`, W / 2, 610, W - 160);
+
+      // Company Name
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '600 40px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.fillText(v.company, W / 2, 690, W - 160);
+
+      // Website URL
+      ctx.fillStyle = t.website;
+      ctx.font = '500 28px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.fillText(WEBSITE_URL, W / 2, 920, W - 160);
+
+      return new Promise(resolve => canvas.toBlob(resolve, 'image/png', 1.0));
+    }
+
+    async function shareImage() {
+      try {
+        const blob = await drawFlyerCanvas();
+        const file = new File([blob], 'happy-new-year-2027.png', { type: 'image/png' });
+
+        // Native mobile image-file sharing (no URL link)
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file] });
+          setStatus('Image ready to share!');
+          return;
+        }
+        // Fallback for desktop browsers that don't support file sharing
+        triggerDownload(blob);
+        setStatus('Desktop detected: PNG downloaded for WhatsApp/LinkedIn!');
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          const blob = await drawFlyerCanvas();
+          triggerDownload(blob);
+          setStatus('Downloaded PNG image.');
+        }
+      }
+    }
+
+    async function downloadPng() {
+      const blob = await drawFlyerCanvas();
+      triggerDownload(blob);
+      setStatus('Saved happy-new-year-2027.png');
+    }
+
+    function triggerDownload(blob) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'happy-new-year-2027.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // Read optional URL params (?from=Praveen&company=KapoorAI) on first load
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('from')) document.getElementById('inputFrom').value = params.get('from').slice(0, 24);
+    if (params.get('company')) document.getElementById('inputCompany').value = params.get('company').slice(0, 28);
+    syncPreview();
+  </script>
+</body>
+</html>

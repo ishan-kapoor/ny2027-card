@@ -59,7 +59,6 @@
       animation-play-state: paused;
     }
 
-    /* Inner gold hairline frame */
     .greeting-card::before {
       content: "";
       position: absolute;
@@ -69,7 +68,6 @@
       pointer-events: none;
     }
 
-    /* Subtle floating gold specks */
     .sparkles {
       position: absolute;
       inset: 0;
@@ -519,7 +517,6 @@
       const v = getFormValues();
       const accentColor = autoShift ? '#fde047' : t.accent;
 
-      // Rich multi-stop gradient + warm gold ambient glow
       const grad = ctx.createLinearGradient(0, 0, W, H);
       if (autoShift) {
         grad.addColorStop(0, '#065f46');
@@ -538,7 +535,6 @@
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, W, H);
 
-      // Outer & inner luxury gold frames
       ctx.strokeStyle = 'rgba(253, 224, 71, 0.55)';
       ctx.lineWidth = 4;
       ctx.strokeRect(42, 42, W - 84, H - 84);
@@ -547,7 +543,6 @@
       ctx.lineWidth = 2;
       ctx.strokeRect(64, 64, W - 128, H - 128);
 
-      // Subtle gold star accents
       const stars = [
         [160, 150, 5], [920, 165, 6], [875, 590, 4.5], [195, 610, 4.5], [540, 125, 4]
       ];
@@ -616,10 +611,17 @@
       try {
         const blob = await drawFlyerCanvas();
         const file = new File([blob], 'happy-new-year-2027.png', { type: 'image/png' });
+        const v = getFormValues();
+        const shareUrl = `${window.location.origin}${window.location.pathname}?from=${encodeURIComponent(v.from)}&company=${encodeURIComponent(v.company)}`;
+        const shareText = `Happy New Year 2027 from ${v.from} (${v.company})! Want to customize your name/company & send your own? Edit here: ${shareUrl}`;
 
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file] });
-          setStatus('Image ready to share!');
+          await navigator.share({
+            files: [file],
+            title: v.headline,
+            text: shareText
+          });
+          setStatus('Image & message ready to share!');
           return;
         }
         triggerDownload(blob);

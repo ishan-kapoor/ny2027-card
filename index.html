@@ -612,8 +612,7 @@
         const blob = await drawFlyerCanvas();
         const file = new File([blob], 'happy-new-year-2027.png', { type: 'image/png' });
         const v = getFormValues();
-        const shareUrl = `${window.location.origin}${window.location.pathname}?from=${encodeURIComponent(v.from)}&company=${encodeURIComponent(v.company)}`;
-        const shareText = `Happy New Year 2027 from ${v.from} (${v.company})! Want to customize your name/company & send your own? Edit here: ${shareUrl}`;
+        const shareText = `Happy New Year 2027 from ${v.from} (${v.company})! Want to customize your name/company & send your own? Edit here: https://shorturl.at/bS1Md`;
 
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({
